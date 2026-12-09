@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * Development version bump after the 8.0.0-rc2 release.
 * The NuGet package now declares its MIT license.
+* Built against Umbraco CMS 19.0.0; depends on `Umbraco.Cms.*` `[19.0.0, 20.0.0)`.
 
 ## [8.0.0-rc2] - 2026-11-27
 
