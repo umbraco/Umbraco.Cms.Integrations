@@ -5,6 +5,17 @@ All notable changes to Umbraco.Cms.Integrations.SEO.Semrush will be documented i
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.0.0] - 2026-12-09
+
+### Breaking
+
+* Requires Umbraco CMS 19 (19.0.0 or later) and .NET 11. Use the 5.x line for Umbraco 18. The breaking changes since 5.x are listed under 6.0.0-rc1 and 6.0.0-rc2 below.
+
+### Internal
+
+* The NuGet package now declares its MIT license.
+* Built against Umbraco CMS 19.0.0; depends on `Umbraco.Cms.*` `[19.0.0, 20.0.0)`.
+
 ## [6.0.0-rc2] - 2026-11-27
 
 ### Internal
