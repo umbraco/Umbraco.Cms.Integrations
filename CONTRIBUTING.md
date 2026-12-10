@@ -153,6 +153,22 @@ Based on the commits affecting that package, using [Conventional Commits][cc]:
 Each package keeps **one major per Umbraco major** (e.g. Search.Algolia `6.x` = v17,
 `7.x` = v18, `8.x` = v19). A new Umbraco major means a new major for every package.
 
+### Public API checks
+
+`dotnet pack` compares each package's public API with the first release of its major
+on nuget.org (`X.0.0`), using the .NET SDK's [package validation][pkgval]
+(`PackageValidation.props`, imported by each package's `Directory.Build.props`). A
+removed or changed public type or member fails the pack with a `CP`-coded error.
+
+- Keep the old API working instead, and mark it `[Obsolete]` with the version that
+  removes it. A real break waits for the next major.
+- If the error is a false positive or an accepted break, pack with
+  `-p:ApiCompatGenerateSuppressionFile=true`, commit the `CompatibilitySuppressions.xml`
+  it writes next to the `.csproj`, and say why in the PR.
+
+Validation is off while a package is at `X.0.0` (there is nothing on nuget.org to
+compare with yet) and turns on with the first `X.0.1`.
+
 ### The other version-carrying files
 
 - **`<Version>` in the `.csproj`** — removed. The version comes from `version.json`.
@@ -300,4 +316,5 @@ and do not disclose it publicly until a fix has shipped.
 
 [nbgv]: https://github.com/dotnet/Nerdbank.GitVersioning
 [cc]: https://www.conventionalcommits.org/
+[pkgval]: https://learn.microsoft.com/en-us/dotnet/fundamentals/apicompat/package-validation/overview
 [kac]: https://keepachangelog.com/en/1.0.0/

@@ -1,0 +1,37 @@
+<Project>
+  <!--
+    Package validation for every package, imported by each package's Directory.Build.props.
+    Ported from Umbraco.AI's PackageValidation.props.
+
+    The baseline is the first stable release of the package's major on this line (X.0.0), so
+    `dotnet pack` fails on any public API break since then that isn't recorded in the project's
+    CompatibilitySuppressions.xml. The major comes from the package's own version.json.
+
+    The SDK downloads the baseline package from nuget.org during restore, so validation only turns
+    on once the package's version is past X.0.0. Until then there is nothing on nuget.org to compare
+    against: a new package, or every package right after a major cutover. Once X.0.0 ships,
+    /post-release-cleanup's bump to X.0.1 on dev turns it on.
+
+    To record a deliberate break, pack with -p:ApiCompatGenerateSuppressionFile=true and commit the
+    updated CompatibilitySuppressions.xml next to the project, with the reason in the PR.
+  -->
+  <PropertyGroup>
+    <_UmbracoIntegrationsVersionJsonPath>$([MSBuild]::GetPathOfFileAbove('version.json', '$(MSBuildProjectDirectory)'))</_UmbracoIntegrationsVersionJsonPath>
+    <_UmbracoIntegrationsVersionJson Condition="Exists('$(_UmbracoIntegrationsVersionJsonPath)')">$([System.IO.File]::ReadAllText('$(_UmbracoIntegrationsVersionJsonPath)'))</_UmbracoIntegrationsVersionJson>
+    <_UmbracoIntegrationsVersion>$([System.Text.RegularExpressions.Regex]::Match('$(_UmbracoIntegrationsVersionJson)', '"version"\s*:\s*"(\d+\.\d+\.\d+)').Groups[1].Value)</_UmbracoIntegrationsVersion>
+    <_UmbracoIntegrationsMajorVersion>$([System.Text.RegularExpressions.Regex]::Match('$(_UmbracoIntegrationsVersion)', '^\d+').Value)</_UmbracoIntegrationsMajorVersion>
+  </PropertyGroup>
+
+  <!-- A pre-release such as X.0.0-rc1 reads as X.0.0, so it stays off too: its baseline doesn't exist yet -->
+  <PropertyGroup Condition="'$(_UmbracoIntegrationsVersion)' != '' and '$(_UmbracoIntegrationsVersion)' != '$(_UmbracoIntegrationsMajorVersion).0.0'">
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>$(_UmbracoIntegrationsMajorVersion).0.0</PackageValidationBaselineVersion>
+    <EnableStrictModeForCompatibleFrameworksInPackage>true</EnableStrictModeForCompatibleFrameworksInPackage>
+    <EnableStrictModeForCompatibleTfms>true</EnableStrictModeForCompatibleTfms>
+  </PropertyGroup>
+
+  <!-- Say so when the version can't be read, rather than quietly packing without validation -->
+  <Target Name="_UmbracoIntegrationsWarnPackageValidationOff" BeforeTargets="Pack" Condition="'$(IsPackable)' != 'false' and '$(_UmbracoIntegrationsVersion)' == ''">
+    <Warning Text="Package validation is off for $(MSBuildProjectName): no version could be read from '$(_UmbracoIntegrationsVersionJsonPath)'." />
+  </Target>
+</Project>
