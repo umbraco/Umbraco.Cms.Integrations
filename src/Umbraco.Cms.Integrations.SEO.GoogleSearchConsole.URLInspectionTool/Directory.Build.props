@@ -2,4 +2,6 @@
   <PropertyGroup>
     <GitVersionBaseDirectory>$(MSBuildThisFileDirectory)</GitVersionBaseDirectory>
   </PropertyGroup>
+
+  <Import Project="$(MSBuildThisFileDirectory)../../PackageValidation.props" />
 </Project>
